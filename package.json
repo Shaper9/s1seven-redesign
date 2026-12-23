@@ -1,0 +1,16 @@
+{
+  "name": "s1seven-redesign",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite site",
+    "vendor": "vite build"
+  },
+  "dependencies": {
+    "gsap": "3.13.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.5"
+  }
+}
