@@ -1,30 +1,32 @@
-// Flow: a GSAP-led page. Loose certificates gather, get read, and become one clean record. One 3D moment: the rolling coil.
+// Flow: a GSAP-led page. Loose certificates gather, turn into data, get checked and leave as one signed record. One 3D moment: the rolling coil.
 import { gsap, ScrollTrigger, ScrollSmoother, SplitText, DrawSVGPlugin, MotionPathPlugin, CustomEase } from './vendor.js';
 import { reduced } from './stage.js';
-import { headerWith, heroCta, quotes, foot, LOGOS, DEMO, FREE } from './sections.js';
+import { headerWith, heroCta, quotes, foot, industries, logoLoop, DEMO, FREE } from './sections.js';
 import { logo } from './logo.js';
+import { check, wireCheck } from './check.js';
+import { words, tryout, fields, marquee, voices } from './motion.js';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, DrawSVGPlugin, MotionPathPlugin, CustomEase);
 CustomEase.create('glide', '0.65,0,0.1,1');
 CustomEase.create('settle', '0.16,1,0.3,1');
 
-// Property, rule, value on the paper, value in the record. Example data.
+// Property, buyer's rule, value on the paper, declared value. Example data.
 const ROWS = [['Carbon', 'max 0.20 %', '0,16', '0.16 %'], ['Phosphorus', 'max 0.025 %', '0,011', '0.011 %'], ['Yield strength', 'min 355 MPa', '391', '391 MPa'], ['Tensile strength', '470 to 630 MPa', '548', '548 MPa'], ['Elongation', 'min 22 %', '24', '24 %'], ['Impact at −20 °C', 'min 27 J', '61', '61 J']];
 const PAPERS = [ // title, x and y in % of the first screen, turn, size
   ['Inspection certificate 3.1', 6, 31, -13, 0.92], ['Certificat de réception 3.1', 91, 27, 11, 0.86], ['Certificate of analysis', 96, 66, -9, 1], ['Werkszeugnis 2.2', 4, 76, 9, 1.02],
   ['Certificato di collaudo 3.1', 23, 101, -7, 0.94], ['Test report', 60, 108, 6, 0.9], ['Declaration of performance', 22, -3, 6, 0.6], ['Świadectwo odbioru 3.1', 76, -4, -7, 0.6],
 ];
 const PHONE = [[4, 66], [97, 62], [101, 86], [28, 84], [6, 98], [60, 70], [46, 1], [101, 34]]; // the same papers, clear of the headline
-const STATIONS = [['Mill', 'Issues the certificate once, as data.'], ['Trader', 'Passes it on without retyping anything.'], ['Service centre', 'Knows what the coil is before cutting it.'], ['Fabricator', 'Builds only with material that met the spec.'], ['Auditor', 'Opens the proof instead of a folder of PDFs.']];
+const STATIONS = [['Mill', 'Issues the certificate once, signed and as data.'], ['Trader', 'Passes it on without retyping anything.'], ['Service centre', 'Knows what the coil is before cutting it.'], ['Fabricator', 'Builds only with material that met the spec.'], ['Auditor', 'Opens the proof instead of a folder of PDFs.']];
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.600L19 7.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const lines = (n) => Array.from({ length: n }, (_, i) => `<i style="width:${[92, 70, 84, 58, 96, 76][i % 6]}%"></i>`).join('');
 const paper = (t) => `<div class="f-paper" aria-hidden="true"><div><b>${t}</b><span class="ln">${lines(3)}</span><span class="gr">${'<i></i>'.repeat(20)}</span><span class="ln">${lines(4)}</span><em></em></div></div>`;
 const hit = (i) => `<mark data-hit="${i}">${ROWS[i][2]}</mark>`;
 
-const html = () => `${headerWith([['How it works', 'read'], ['Supply chain', 'chain'], ['Your team', 'team'], ['Customers', 'voices']])}
+const html = () => `${headerWith([['How it works', 'read'], ['Try the check', 'try'], ['Suppliers and buyers', 'team'], ['Industries', 'industries']])}
 <div id="smooth-wrapper"><main id="smooth-content">
 <section class="f-scene" id="read">
-<div class="f-hero"><h1>Paper in.<br>Proof out.</h1><p>S1SEVEN reads the certificate behind every delivery, checks it against your specification and hands you the proof.</p>${heroCta}</div>
+<div class="f-hero"><h1>Paper out.<br>Proof in.</h1><p>S1Seven replaces error-prone material certificates with verifiable data, checked against the buyer’s requirements before it is issued.</p>${heroCta}</div>
 <div class="f-pile">${PAPERS.map(([t]) => paper(t)).join('')}</div>
 <div class="f-sheet" aria-hidden="true"><div>
 <header><b>Müller Stahlwerke</b><span>Abnahmeprüfzeugnis 3.1<br>EN 10204</span></header>
@@ -32,29 +34,32 @@ const html = () => `${headerWith([['How it works', 'read'], ['Supply chain', 'ch
 <h6>Chemische Zusammensetzung, %</h6><table><tr><td>C</td><td>Si</td><td>Mn</td><td>P</td><td>S</td></tr><tr><td>${hit(0)}</td><td>0,21</td><td>1,42</td><td>${hit(1)}</td><td>0,008</td></tr></table>
 <h6>Mechanische Prüfung</h6><table><tr><td>ReH, MPa</td><td>Rm, MPa</td><td>A, %</td><td>KV −20 °C, J</td></tr><tr><td>${hit(2)}</td><td>${hit(3)}</td><td>${hit(4)}</td><td>${hit(5)}</td></tr></table>
 <span class="ln">${lines(3)}</span><footer><span>Linz, 12.04.2026</span><em></em></footer><s></s></div></div>
-<div class="f-record"><header><b>Delivery 80417</b><span>Plate, 12 mm, S355J2</span></header>
-<table><thead><tr><th scope="col">Property</th><th scope="col">Your rule</th><th scope="col">Certificate</th><th></th></tr></thead><tbody>${ROWS.map(([a, b, , d], i) => `<tr><th scope="row">${a}</th><td class="ru">${b}</td><td><span data-to="${i}">${d}</span></td><td class="tk">${tick}</td></tr>`).join('')}</tbody></table>
-<footer><span class="f-badge">${tick}<b>Released</b></span><span>Heat MC-4921</span></footer></div>
-<div class="f-caps">${[['Every supplier sends something different.', 'PDFs, scans and data files, in every language and layout.'], ['S1SEVEN reads all of it.', 'Heat number, chemistry and test results, whatever the format.'], ['Every value meets your rules.', 'Your specification, checked line by line. Not a sample.'], ['Good material moves on.', 'The delivery is released with a time-stamped, tamper-proof record.']].map(([a, b]) => `<article><h2>${a}</h2><p>${b}</p></article>`).join('')}</div>
+<div class="f-record"><header><b>Certificate 80417</b><span>Plate, 12 mm, S355J2</span></header>
+<table><thead><tr><th scope="col">Property</th><th scope="col">Buyer needs</th><th scope="col">Declared</th><th></th></tr></thead><tbody>${ROWS.map(([a, b, , d], i) => `<tr><th scope="row">${a}</th><td class="ru">${b}</td><td><span data-to="${i}">${d}</span></td><td class="tk">${tick}</td></tr>`).join('')}</tbody></table>
+<footer><span class="f-badge">${tick}<b>Signed and issued</b></span><span>Heat MC-4921</span></footer></div>
+<div class="f-caps">${[['Every customer wants a different certificate.', 'Different forms, different limits, and a lot of typing by hand.'], ['S1Seven turns it into data.', 'Heat number, chemistry and test results are captured once, in one structure.'], ['Every value is checked first.', 'Against industry standards and the buyer’s own specification, before anything goes out.'], ['Then it is signed and issued.', 'Anyone can verify in seconds who issued it and that nothing has changed.']].map(([a, b]) => `<article><h2>${a}</h2><p>${b}</p></article>`).join('')}</div>
 <div class="f-wipe" aria-hidden="true"></div>
 </section>
 
-<section class="f-say"><p>Every delivery comes with a certificate. Someone has to read it, compare it and file it. S1SEVEN does all three, on every single one, before the material is used.</p></section>
+<section class="f-say"><p>A certificate error should never reach the customer. S1Seven catches it before the certificate is issued, so the material arrives with values that already meet the specification.</p></section>
+
+<section class="f-try" id="try"><div><h2>Try to issue a bad certificate</h2><p>The buyer set the limits. You are the producer. Change a value and see what happens.</p></div>${check}</section>
 
 <section class="f-chain" id="chain"><canvas aria-hidden="true"></canvas><h2>One record, all the way down the chain</h2>
 <ol>${STATIONS.map(([a, b]) => `<li><i></i><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol><div class="f-line" aria-hidden="true"><b></b></div></section>
 
-<section class="f-team" id="team"><h2>What your team gets</h2>
-<article class="q"><div><div><span>Quality</span><h3>Check every delivery, not a sample</h3><p>Non-conforming material is caught at the gate, before anyone cuts it, welds it or pays for it.</p></div><div class="f-dots" aria-hidden="true">${'<i></i>'.repeat(120)}</div></div></article>
-<article class="p"><div><div><span>Procurement</span><h3>Compare suppliers on facts</h3><p>Everyone is measured against the same rules, so your next negotiation starts with data.</p></div><div class="f-bars" aria-hidden="true"><small>Deliveries within spec, example data</small>${[['Supplier A', 99], ['Supplier B', 96], ['Supplier C', 88]].map(([a, v]) => `<div><b>${a}</b><u><i style="width:${v}%"></i></u><em data-n="${v}">${v} %</em></div>`).join('')}</div></div></article>
-<article class="c"><div><div><span>Compliance</span><h3>Be ready before the audit</h3><p>Traceable, rule-validated records, with the full history of every check behind them.</p></div><ul class="f-regs">${[['ESPR', 'Product sustainability'], ['CPR', 'Construction products'], ['CBAM', 'Carbon at the border']].map(([a, b]) => `<li>${tick}<b>${a}</b><small>${b}</small></li>`).join('')}</ul></div></article>
-<article class="i"><div><div><span>IT</span><h3>Connect it once</h3><p>API first, with add-ons for ERP and MES. Zero data retention, ISO 27001 certified, and <a href="https://store.sap.com/dcp/en/product/display-2001016804_live_v1/s1seven-digital-material-passport">on the SAP Store</a>.</p></div>
-<svg class="f-net" viewBox="0 0 520 360" role="img" aria-label="ERP, MES, API and web interface connected to S1SEVEN"><g fill="none">${['M110 60C230 60 220 180 330 180', 'M110 140C210 140 230 180 330 180', 'M110 220C210 220 230 180 330 180', 'M110 300C230 300 220 180 330 180'].map((p) => `<path class="w" d="${p}"/>`).join('')}</g>${[0, 1, 2, 3].map(() => '<circle class="d" r="6"/>').join('')}${['ERP', 'MES', 'API', 'Web'].map((t, i) => `<g><rect x="10" y="${34 + i * 80}" width="104" height="52" rx="12"/><text x="62" y="${66 + i * 80}">${t}</text></g>`).join('')}<g class="hub"><rect x="326" y="136" width="184" height="88" rx="18"/>${logo('x="348" y="168.250" width="140" height="23.500" aria-hidden="true"')}</g></svg></div></article>
+<section class="f-team" id="team"><h2>One solution for both parties</h2>
+<article class="q"><div><div><span>Suppliers</span><h3>Stop certificate complaints</h3><p>Every certificate is checked against industry standards and customer requirements before it goes out. That means fewer corrections and less rework.</p></div><div class="f-dots" aria-hidden="true">${'<i></i>'.repeat(120)}</div></div></article>
+<article class="p"><div><div><span>Buyers, importers and traders</span><h3>Make suppliers meet your specification</h3><p>Turn your purchasing requirements into digital rules. The same ones apply to every supplier, and what you receive already meets them.</p></div><div class="f-bars" aria-hidden="true"><small>Certificates right at the first try, example data</small>${[['Supplier A', 99], ['Supplier B', 96], ['Supplier C', 88]].map(([a, v]) => `<div><b>${a}</b><u><i style="width:${v}%"></i></u><em data-n="${v}">${v} %</em></div>`).join('')}</div></div></article>
+<article class="c"><div><div><span>For both</span><h3>Audit-proof by design</h3><p>Every certificate carries a cryptographic signature. Anyone, auditors included, can verify in seconds who issued it and that nothing has changed.</p></div><ul class="f-regs">${[['Issuer', 'Confirmed'], ['Content', 'Not changed'], ['Requirements', 'All met']].map(([a, b]) => `<li>${tick}<b>${a}</b><small>${b}</small></li>`).join('')}</ul></div></article>
+<article class="i"><div><div><span>For both</span><h3>Works with the systems you have</h3><p>The data comes as plain JSON, so it goes straight into your ERP and quality systems with no vendor lock-in. There is an add-on <a href="https://store.sap.com/dcp/en/product/display-2001016804_live_v1/s1seven-digital-material-passport">on the SAP Store</a>.</p></div>
+<svg class="f-net" viewBox="0 0 520 360" role="img" aria-label="ERP, MES, API and web interface connected to S1Seven"><g fill="none">${['M110 60C230 60 220 180 330 180', 'M110 140C210 140 230 180 330 180', 'M110 220C210 220 230 180 330 180', 'M110 300C230 300 220 180 330 180'].map((p) => `<path class="w" d="${p}"/>`).join('')}</g>${[0, 1, 2, 3].map(() => '<circle class="d" r="6"/>').join('')}${['ERP', 'MES', 'API', 'Web'].map((t, i) => `<g><rect x="10" y="${34 + i * 80}" width="104" height="52" rx="12"/><text x="62" y="${66 + i * 80}">${t}</text></g>`).join('')}<g class="hub"><rect x="326" y="136" width="184" height="88" rx="18"/>${logo('x="348" y="168.250" width="140" height="23.500" aria-hidden="true"')}</g></svg></div></article>
 </section>
 
-<section class="f-logos" aria-label="Customers"><h2>Trusted by industry leaders</h2><div><ul>${[...LOGOS, ...LOGOS].map(([f, n, w], i) => `<li${i >= LOGOS.length ? ' aria-hidden="true"' : ''}><img src="logos/${f}.png" alt="${i < LOGOS.length ? n : ''}" style="width:${Math.round(w * 1.15)}px"></li>`).join('')}</ul></div></section>
+${industries}
+${logoLoop}
 <div id="voices">${quotes}</div>
-<section class="f-close"><div><h2>Take the paper off your desk.</h2><div class="cta"><a class="btn" href="${DEMO}">Get a demo</a><a class="lnk" href="${FREE}">Sign up free</a></div></div></section>
+<section class="f-close"><div><h2>Take the paper off your desk.</h2><div class="cta"><a class="btn" href="${DEMO}">Book a demo</a><a class="lnk" href="${FREE}">Sign up</a></div></div></section>
 ${foot}</main></div>`;
 
 export function mount(app) {
@@ -65,11 +70,11 @@ export function mount(app) {
   on(app, 'click', (e) => { const g = e.target.closest('[data-go]'); if (!g) return; e.preventDefault(); const id = g.dataset.go;
     const y = id === 'top' ? 0 : id === 'read' ? scene?.start + (scene?.end - scene?.start) * 0.2 : null;
     if (smoother) gsap.to(smoother, { scrollTop: y ?? smoother.offset(`#${id}`, 'top top'), duration: 1.6, ease: 'glide', overwrite: true }); else y === null ? $(`#${id}`).scrollIntoView() : scrollTo(0, y || 0); });
-  let scene = null;
+  let scene = null; undo.push(wireCheck(app, gsap, reduced));
   const ctx = gsap.context(() => {
     if (reduced) return;
     smoother = ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: 1.15, smoothTouch: false });
-    scene = story(); words('.f-say p', 'top 72%', 'bottom 62%'); chain(); team(); marquee(); voices(); close();
+    scene = story(); words('.f-say p', 'top 72%', 'bottom 62%'); tryout(); chain(); team(); fields(); marquee(); voices(); close();
     ScrollTrigger.create({ trigger: '.f-say', start: 'top 60px', end: 1e7, onToggle: (s) => $('.top').classList.toggle('past', s.isActive) });
   }, app);
 
@@ -124,11 +129,6 @@ export function mount(app) {
     return T.scrollTrigger;
   }
 
-  function words(q, start, end) {
-    const s = SplitText.create(q, { type: 'words', tag: 'span' });
-    gsap.fromTo(s.words, { opacity: 0.16 }, { opacity: 1, stagger: 0.1, duration: 0.4, ease: 'none', scrollTrigger: { trigger: q, start, end, scrub: 0.4 } });
-  }
-
   function chain() {
     const track = $('.f-chain ol'), items = $$('.f-chain li'), roll = { v: 0 }, dist = () => track.scrollWidth - innerWidth + Math.min(innerWidth * 0.04, 56) * 2;
     const st = { trigger: '.f-chain', start: 'top top', end: () => `+=${innerHeight * 2.6}`, pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true };
@@ -162,17 +162,9 @@ export function mount(app) {
     play(cards[1], () => { gsap.to('.f-bars i', { scaleX: 1, duration: 1.5, ease: 'settle', stagger: 0.13, delay: 0.2 }); $$('.f-bars em').forEach((e, i) => { const n = { v: 0 }; gsap.to(n, { v: +e.dataset.n, duration: 1.5, delay: 0.2 + i * 0.13, ease: 'settle', onUpdate: () => { e.textContent = `${Math.round(n.v)} %`; } }); }); });
     play(cards[2], () => { gsap.from('.f-regs li', { x: 70, autoAlpha: 0, duration: 1.1, ease: 'settle', stagger: 0.12 }); gsap.to('.f-regs path', { drawSVG: '100%', duration: 0.5, stagger: 0.16, delay: 0.6, ease: 'power2.inOut' }); });
     play(cards[3], () => { const w = $$('.f-net .w'); gsap.to(w, { drawSVG: '100%', duration: 1.1, ease: 'power2.inOut', stagger: 0.08 }); gsap.from('.f-net .hub', { scale: 0.7, autoAlpha: 0, transformOrigin: '50% 50%', duration: 1, ease: 'back.out(1.6)', delay: 0.7 });
-      $$('.f-net .d').forEach((d, i) => gsap.to(d, { keyframes: { opacity: [0, 1, 1, 0] }, motionPath: { path: w[i], align: w[i], alignOrigin: [0.5, 0.5] }, duration: 1.9, ease: 'power1.inOut', repeat: -1, repeatDelay: 0.5, delay: 1.3 + i * 0.42 })); });
+      $$('.f-net .d').forEach((d, i) => gsap.to(d, { keyframes: { opacity: [0, 1, 1, 0] }, motionPath: { path: w[i], align: w[i], alignOrigin: [0.5, 0.5], start: 1, end: 0 }, duration: 1.9, ease: 'power1.inOut', repeat: -1, repeatDelay: 0.5, delay: 1.3 + i * 0.42 })); });
   }
 
-  function marquee() {
-    const loop = gsap.to('.f-logos ul', { xPercent: -50, duration: 46, ease: 'none', repeat: -1 });
-    ScrollTrigger.create({ trigger: '.f-logos', start: 'top bottom', end: 'bottom top', onToggle: (s) => loop.paused(!s.isActive), onUpdate: (s) => gsap.to(loop, { timeScale: 1 + Math.min(Math.abs(s.getVelocity()) / 500, 5), duration: 0.3, overwrite: true, onComplete: () => gsap.to(loop, { timeScale: 1, duration: 1.2 }) }) });
-  }
-  function voices() {
-    words('#voices > section > div > figure blockquote', 'top 78%', 'bottom 50%');
-    gsap.from('#voices div div figure', { y: 50, autoAlpha: 0, duration: 1.2, ease: 'settle', stagger: 0.12, scrollTrigger: { trigger: '#voices div div', start: 'top 82%' } });
-  }
   function close() {
     gsap.fromTo('.f-close > div', { clipPath: 'inset(12% 9% 0% 9% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.f-close', start: 'top 90%', end: 'top 12%', scrub: true } });
     const h = SplitText.create('.f-close h2', { type: 'lines', mask: 'lines', linesClass: 'ln' });

@@ -53,7 +53,7 @@ export class InspectScene extends Stage {
   }
   // The bad bar carries its own reading along the side, visible only once it slides out.
   label() {
-    const tex = textCanvas(2048, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '600 210px Geist, Arial'; g.letterSpacing = '-8px'; g.fillText('Yield 341 MPa', 60, 250); g.font = '500 104px Geist, Arial'; g.letterSpacing = '-2px'; g.fillText('Your limit is 355', 66, 400); });
+    const tex = textCanvas(2048, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '600 210px Geist, Arial'; g.letterSpacing = '-8px'; g.fillText('Yield 341 MPa', 60, 250); g.font = '500 104px Geist, Arial'; g.letterSpacing = '-2px'; g.fillText('Buyer needs 355', 66, 400); });
     const arc = 1.5, len = 3.0, g = new T.CylinderGeometry(0.503, 0.503, len, 40, 1, true, 0.98, arc);
     const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, 1 - v, u); }
     g.rotateX(Math.PI / 2);

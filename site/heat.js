@@ -5,9 +5,9 @@ import { Stage, reduced, rolledMap, textCanvas } from './stage.js';
 const L = 9, H = 1.7, B = 1.15, TF = 0.17, TW = 0.11, R = 0.13;
 const MARKS = [
   ['EN 10025-2', 'S355J2   HEB 300'],
-  ['Plant A, Linz', 'TÜV Süd, valid to 2027'],
   ['MC-4921', 'C 0.16   Re 391   Rm 548'],
-  ['Conforms', 'Proof 0x3f8a…c4d1'],
+  ['Conforms', 'Checked before issue'],
+  ['Signed', 'Müller Stahlwerke, Linz'],
 ];
 export const CENTRES = [-3.3, -1.1, 1.1, 3.3];
 
@@ -37,13 +37,6 @@ const HEAT_GLSL = /* glsl */ `
     t += (noise(p*2.+vec3(0,-uTime*.25,0))-.5)*.06;
     return max(t,0.);
   }`;
-
-export function html() {
-  return {
-    title: 'Every heat,<br>proven.',
-    lead: 'S1SEVEN turns your specification into rules, then checks the certificate behind every delivery before the material reaches production.',
-  };
-}
 
 export class HeatScene extends Stage {
   constructor(canvas) {
@@ -98,7 +91,7 @@ export class HeatScene extends Stage {
         const x = ((CENTRES[i] + L / 2) / L) * w - 400;
         g.font = '600 150px Geist, Arial'; g.letterSpacing = '-6px'; g.fillText(a, x, 322);
         g.font = '500 62px Geist, Arial'; g.letterSpacing = '0px'; g.fillText(b, x + 5, 430);
-        if (i === 3) { const cx = x + 700, cy = 272; g.strokeStyle = '#fff'; g.lineWidth = 26; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 40, cy + 42); g.lineTo(cx + 122, cy - 56); g.stroke(); }
+        if (i === 2) { const cx = x + 700, cy = 272; g.strokeStyle = '#fff'; g.lineWidth = 26; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 40, cy + 42); g.lineTo(cx + 122, cy - 56); g.stroke(); }
       });
     });
   }

@@ -7,13 +7,6 @@ const PRINT = 16; // printed length of strip
 export const STOPS = [1.9, 5.6, 9.3, 13.0];
 const outer = (left) => Math.sqrt(R0 * R0 + (left * TURN) / Math.PI);
 
-export function html() {
-  return {
-    title: 'Proof that travels<br>with the material.',
-    lead: 'Steel gets cut, sold and shipped again. S1SEVEN keeps its certificate attached as verified data, from the mill to the last buyer.',
-  };
-}
-
 export class CoilScene extends Stage {
   constructor(canvas) {
     super(canvas, { fov: 26, background: '#e6e9ec', exposure: 1.0, tone: T.NeutralToneMapping });
@@ -35,9 +28,9 @@ export class CoilScene extends Stage {
       const big = (t, x, y, s = 250) => { g.font = `600 ${s}px Geist, Arial`; g.letterSpacing = `${-s * 0.045}px`; g.fillText(t, X(x), y); };
       const small = (t, x, y, s = 72) => { g.font = `500 ${s}px Geist, Arial`; g.letterSpacing = '-1px'; g.fillText(t, X(x), y); };
       big('S420MC', 0.35, 420); small('EN 10149-2, coil 4.0 x 1550 mm', 0.37, 560); small('Yield ≥ 420 MPa', 0.37, 660);
-      big('Plant A', 4.05, 420); small('Approved for this product, this site', 4.07, 560); small('TÜV Süd, valid to 2027', 4.07, 660);
-      big('MC-5120', 7.75, 420); small('C 0.07   Mn 1.21   P 0.011', 7.77, 560); small('Yield 447   Tensile 531   A 23', 7.77, 660);
-      big('Conforms', 11.45, 420); small('Checked against your specification', 11.47, 560); small('Proof 0x3f8a…c4d1', 11.47, 660);
+      big('MC-5120', 4.05, 420); small('C 0.07   Mn 1.21   P 0.011', 4.07, 560); small('Yield 447   Tensile 531   A 23', 4.07, 660);
+      big('Conforms', 7.75, 420); small('Every value meets the specification', 7.77, 560); small('Checked before issue', 7.77, 660);
+      big('Signed', 11.45, 420); small('Müller Stahlwerke, Linz', 11.47, 560); small('12 Apr 2026', 11.47, 660);
       // edge ticks, every 10 cm of print
       for (let m = 0; m < PRINT; m += 0.1) { const maj = Math.round(m * 10) % 10 === 0; g.fillRect(X(m), 22, 5, maj ? 54 : 26); if (maj) { g.font = '500 40px Geist, Arial'; g.fillText(`${Math.round(m)} m`, X(m) + 16, 74); } }
     });

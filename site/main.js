@@ -1,19 +1,21 @@
 // Routes between the four studies and wires scroll to each scene's timeline.
-import { gsap, ScrollTrigger, SplitText, CustomEase } from './vendor.js';
+import { gsap, ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin } from './vendor.js';
 import { DESIGNS } from './designs.js';
-import { sections, header, heroCta } from './sections.js';
+import { sections, headerWith, heroCta } from './sections.js';
+import { wireCheck } from './check.js';
 import { reduced, fontsReady } from './stage.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin);
 CustomEase.create('snap', '0.5,0,0,1');
 const app = document.getElementById('app');
 let live = null, token = 0;
 
-const page = (id, d) => `${header}
+const FIT = `<div class="fit"><label for="fit"><span>Carbon the producer declares</span><output for="fit">0.18 %</output></label><div class="slot"><input id="fit" type="range" min="10" max="34" value="18"></div><div aria-live="polite"><span>Buyer needs max 0.22 %</span><strong>Ready to issue</strong></div></div>`;
+const page = (id, d) => `${headerWith([['How it works', 'how'], ['Suppliers', 'suppliers'], ['Buyers', 'buyers'], ['Industries', 'industries']])}
 <main id="top"><section class="stage" data-stage><div class="pin">
-${id === 'tensile' ? '<svg class="curve" aria-hidden="true"><line class="limit" pathLength="1"/><path class="line"/></svg><div class="limit-l">Your limit, 355 MPa</div><div class="read"><b>0</b> MPa</div><div class="yield">Yield 391 MPa</div>' : ''}
+${id === 'tensile' ? '<svg class="curve" aria-hidden="true"><line class="limit" pathLength="1"/><path class="line"/></svg><div class="limit-l">Buyer’s minimum, 355 MPa</div><div class="read"><b>0</b> MPa</div><div class="yield">Yield 391 MPa</div>' : ''}
 <canvas aria-hidden="true"></canvas>
-<div class="hero"><h1>${d.title}</h1><p>${d.lead}</p>${id === 'inspect' ? '<div class="cta"><button class="btn" type="button" data-sweep>Check them all</button><span class="found" aria-live="polite">0 checked</span></div>' : heroCta}</div>
+<div class="hero"><h1>${d.title}</h1><p>${d.lead}</p>${id === 'gauge' ? FIT : ''}${id === 'inspect' ? '<div class="cta"><button class="btn" type="button" data-sweep>Check them all</button><span class="found" aria-live="polite">0 checked</span></div>' : heroCta}</div>
 ${d.chapters.map(([n, h, p], i) => `<article class="ch" data-ch="${i}"><h2>${h}</h2><p>${p}</p></article>`).join('')}
 ${id === 'inspect' ? '<div class="count" aria-hidden="true"><b>0</b> of 510 checked</div>' : ''}
 <ol class="rail" aria-hidden="true">${d.chapters.map(([n]) => `<li><span>${n}</span><i><u></u></i></li>`).join('')}</ol>
@@ -32,6 +34,7 @@ async function show(id) {
   let scene = null, off = () => {};
   try { scene = new Scene(canvas); } catch (e) { console.warn('WebGL is not available', e); document.body.classList.add('flat'); }
   if (scene && id === 'tensile') wireCurve(scene, mod, $);
+  if (id === 'gauge') off = wireFit(scene, $);
   if (scene && id === 'inspect') off = wireGame(scene, $, () => go(d.at[3] + 0.75, 7));
 
   const span = () => stage.offsetHeight - innerHeight;
@@ -40,11 +43,11 @@ async function show(id) {
   const go = (t, secs = 1.6) => to(stage.offsetTop + (t / d.end) * span(), secs);
   ['wheel', 'touchstart', 'keydown'].forEach((e) => addEventListener(e, stop, { passive: true }));
   const click = (e) => {
-    const c = e.target.closest('[data-chapter]'), g = e.target.closest('[data-go]');
-    if (c) go(d.at[+c.dataset.chapter] + 0.35);
-    if (g) { e.preventDefault(); to(0, 1.2); }
+    const g = e.target.closest('[data-go]')?.dataset.go; if (!g) return; e.preventDefault();
+    if (g === 'top') to(0, 1.2); else if (g === 'how') go(d.at[0] + 0.35); else to($(`#${g}`).getBoundingClientRect().top + scrollY - 40, 1.6);
   };
   app.addEventListener('click', click);
+  const uncheck = wireCheck(app, gsap, reduced);
 
   const ctx = gsap.context(() => {
     const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 0.7 } });
@@ -70,10 +73,10 @@ async function show(id) {
     }
     gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'power2.out' });
     // the header turns solid once the stage is behind it
-    ScrollTrigger.create({ trigger: stage, start: 'bottom 80px', end: 'max', toggleClass: { targets: '.top', className: 'past' } });
+    ScrollTrigger.create({ trigger: stage, start: 'bottom 80px', end: 1e7, toggleClass: { targets: '.top', className: 'past' } });
   }, app);
   const ro = new ResizeObserver(() => ScrollTrigger.refresh()); ro.observe($('main'));
-  live = () => { stop(); ['wheel', 'touchstart', 'keydown'].forEach((e) => removeEventListener(e, stop)); app.removeEventListener('click', click); ro.disconnect(); off(); ctx.revert(); scene?.destroy(); };
+  live = () => { stop(); ['wheel', 'touchstart', 'keydown'].forEach((e) => removeEventListener(e, stop)); app.removeEventListener('click', click); uncheck(); ro.disconnect(); off(); ctx.revert(); scene?.destroy(); };
 }
 
 // The stress curve is plain SVG behind the bar, sampled up to the current strain.
@@ -98,7 +101,7 @@ function wireGame(scene, $, sweep) {
     b.seen = b.held = true; b.push = 1.3; n++;
     const mpa = b.bad ? 341 : 362 + ((b.i * 37) % 61);
     found.textContent = `${n} checked`;
-    h1.textContent = b.bad ? `You found it on try ${n}. Yield 341 MPa, and the limit is 355. Now imagine doing that on every delivery.` : n < 3 ? `Bar ${b.i + 1}: yield ${mpa} MPa. The limit is 355, so this one is fine.` : `Bar ${b.i + 1}: ${mpa} MPa. Fine again. You can’t tell by looking, and there are ${510 - n} to go.`;
+    h1.textContent = b.bad ? `You found it on try ${n}. Yield 341 MPa, and the buyer needs 355. Now imagine doing that for every certificate.` : n < 3 ? `Bar ${b.i + 1}: yield ${mpa} MPa. The buyer needs 355, so this one is fine.` : `Bar ${b.i + 1}: ${mpa} MPa. Fine again. You can’t tell by looking, and there are ${510 - n} to go.`;
     if (!b.bad) setTimeout(() => { b.push = 0; b.held = false; }, 900);
   };
   const leave = () => { if (over && !over.held) over.push = 0; over = null; };
@@ -106,6 +109,16 @@ function wireGame(scene, $, sweep) {
   $('[data-sweep]').addEventListener('click', sweep);
   let shown = -1; scene.onCount = (v) => { if (v !== shown) count.textContent = shown = v; };
   return () => { c.removeEventListener('pointermove', move); c.removeEventListener('click', hit); c.removeEventListener('pointerleave', leave); };
+}
+
+// The hero slider: a thicker or thinner bar, dropped into the buyer's ring.
+function wireFit(scene, $) {
+  const input = $('#fit'), out = $('.fit output'), status = $('.fit strong'), say = { ok: 'Ready to issue', no: 'Blocked before issue', wait: 'Checking' };
+  const show = (state) => { status.textContent = say[state]; status.className = state; };
+  const change = () => { const c = input.value / 100; out.textContent = `${c.toFixed(2)} %`; input.setAttribute('aria-valuetext', `${c.toFixed(2)} percent`); if (scene) scene.declare(c); else show(c > 0.22 ? 'no' : 'ok'); };
+  if (scene) { scene.onFit = show; scene.onTint = (color) => document.body.style.setProperty('--stage', color); }
+  input.addEventListener('input', change);
+  return () => { input.removeEventListener('input', change); document.body.style.removeProperty('--stage'); };
 }
 
 const route = () => show(DESIGNS[location.hash.slice(1)] ? location.hash.slice(1) : 'heat');
