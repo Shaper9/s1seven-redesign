@@ -57,5 +57,42 @@ export const DESIGNS = {
     ],
     close: 'Bring us your tightest specification.',
   },
-  halves: { own: true },
+  spark: {
+    title: 'Every steel has a signature.', lead: 'An old hand can read steel from its sparks. Your customers need something they can verify: a certificate checked before it is issued, and signed.',
+    at: [1.35, 3.0, 4.5, 6.2], end: 8.2,
+    chapters: [
+      ['Digitize', 'The buyer names the steel.', 'Standards and purchasing requirements become digital rules, so everyone agrees on what this steel has to be.'],
+      ['Capture', 'The lab reads the light.', 'A spectrometer splits the spark into chemistry. The results go in as structured data, with nothing to retype.'],
+      ['Validate', 'Every element has a limit.', 'All of them are checked, on every heat. If one goes over, the certificate is blocked before it is issued.'],
+      ['Issue', 'And this is its signature.', 'The certificate is signed and issued. Anyone can verify in seconds who issued it and that nothing has changed.'],
+    ],
+    close: 'Put your name on every heat.',
+  },
+  tonnes: {
+    title: '20 tonnes of steel.<br>One sheet of paper.', lead: 'A coil is only as good as its certificate. S1Seven checks every value before the certificate is issued, so a wrong digit gets caught before it stops a delivery.',
+    at: [1.35, 3.35, 4.85, 6.45], end: 8.3,
+    chapters: [
+      ['The risk', 'One wrong digit, and it stops.', 'The steel is fine. The certificate isn’t. So the delivery waits for emails, corrections and a new PDF.'],
+      ['The check', 'So check it before it leaves.', 'Every value is compared with industry standards and the buyer’s requirements. The typo is caught before the certificate is issued.'],
+      ['The proof', 'Now it can carry the weight.', 'The certificate is signed and issued. Anyone can verify in seconds who issued it and that nothing has changed.'],
+      ['The scale', 'And the next twenty tonnes.', 'Requirements are set once, then checked on every delivery after that.'],
+    ],
+    close: 'Take the weight off your paperwork.',
+  },
+  mill: {
+    title: 'Follow one heat.', lead: 'Walk through a steel mill with heat MC-4921. At every step the steel picks up another number, and S1Seven checks them all against the buyer’s requirements before the certificate is issued.',
+    at: [1.45, 3.0, 4.6, 6.25, 7.6, 9.05, 10.5, 11.9, 13.45], end: 15,
+    chapters: [
+      ['Melt', 'It starts as scrap.', 'The arc furnace melts it and taps at about 1,640 °C. The heat gets its number here, and that number follows the steel to the very end.'],
+      ['Refine', 'The ladle furnace sets the chemistry.', 'A robot takes the sample and the lab sends the analysis back within minutes. It goes into the record as data, so nobody types it twice.'],
+      ['Cast', 'Liquid becomes slab.', 'The strand bends from vertical to flat while its core is still liquid. The torch cuts it to length, and every slab keeps the heat number.'],
+      ['Reheat', 'Back up to 1,230 °C.', 'The walking-beam furnace soaks the slab until it is hot enough to roll, then pushes it out onto the line.'],
+      ['Rough', 'Descale, then reduce.', 'High-pressure water blasts off the scale. The roughing mill passes the slab back and forth, from 220 mm down to 35.'],
+      ['Finish', 'Six stands, one strip.', 'All six hold the strip at once. It goes in at 35 mm and leaves at 8, at about 870 °C.'],
+      ['Cool', 'Water decides the strength.', 'Laminar cooling brings the strip down to about 600 °C. How fast it cools sets the grain, and the grain sets the yield.'],
+      ['Coil', 'Coiled, sampled, tested.', 'Test pieces are cut from the coil and pulled until they break. Yield, tensile and elongation join the chemistry in the same record.'],
+      ['Issue', 'Checked. Signed. Shipped.', 'Every value is compared with S355J2 and the buyer’s own limits. Only then is the certificate signed, and it leaves with the coil.'],
+    ],
+    close: 'Bring us one heat and one certificate.',
+  },
 };

@@ -1,6 +1,6 @@
 # S1SEVEN homepage redesign
 
-Seven homepage concepts for [S1SEVEN](https://www.s1seven.com/), which replaces material test certificates with signed, verifiable data that is checked against the buyer's requirements before it is issued. This is an unofficial design study, not the S1SEVEN website.
+Nine homepage concepts for [S1SEVEN](https://www.s1seven.com/), which replaces material test certificates with signed, verifiable data that is checked against the buyer's requirements before it is issued. This is an unofficial design study, not the S1SEVEN website.
 
 | Design | Idea |
 | --- | --- |
@@ -10,7 +10,9 @@ Seven homepage concepts for [S1SEVEN](https://www.s1seven.com/), which replaces 
 | `#inspect` | A wall of bars with one fault to find |
 | `#flow` | Loose paper certificates become one signed record. Mostly GSAP, with one 3D moment |
 | `#gauge` | The buyer's specification is a steel ring gauge. Change a value and see if the bar fits |
-| `#halves` | Supplier and buyer each hold half a certificate. Drag the line between them, or scroll them onto the same page |
+| `#spark` | The sparks of a steel on a grinding wheel become its spectrum, then its signature |
+| `#tonnes` | A 20-tonne coil stands on one sheet of paper. Add one typo and it falls |
+| `#mill` | A walk through a steel mill, following one heat from the arc furnace to the coil yard |
 
 ## Run it
 
@@ -26,10 +28,11 @@ The `site` folder is a plain website with no build step, so it can go on any sta
 ## What is where
 
 - `site/main.js` switches between the designs
-- `site/heat.js`, `coil.js`, `tensile.js`, `inspect.js`, `gauge.js` are the 3D scenes, built on `stage.js`
-- `site/flow.js` and `halves.js`, with their own CSS files, are the GSAP-led designs. `motion.js` holds what they share
+- `site/heat.js`, `coil.js`, `tensile.js`, `inspect.js`, `gauge.js`, `spark.js`, `tonnes.js`, `mill.js` are the 3D scenes, built on `stage.js`
+- `site/flow.js`, with `flow.css` and `motion.js`, is the GSAP-led design
 - `site/designs.js` and `sections.js` hold the text and the shared page sections
 - `site/check.js` is the live certificate check that every design uses
+- `site/mill/` holds the steel mill: the packed model with its baked light, 4K and 2K textures, and reflections. The scripts that made it are in `build/mill/` (Python, Blender's `bpy` and one C file)
 - `site/vendor.js` is three.js and GSAP in one file. Run `npm run vendor` to rebuild it from `build/vendor.js`
 
 ## Credits

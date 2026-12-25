@@ -1,4 +1,4 @@
-// Routes between the four studies and wires scroll to each scene's timeline.
+// Routes between the studies and wires scroll to each scene's timeline.
 import { gsap, ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin } from './vendor.js';
 import { DESIGNS } from './designs.js';
 import { sections, headerWith, heroCta } from './sections.js';
@@ -7,39 +7,41 @@ import { reduced, fontsReady } from './stage.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, DrawSVGPlugin);
 CustomEase.create('snap', '0.5,0,0,1');
+CustomEase.create('walk', 'M0,0 C0.03,0 0.04,0.015 0.06,0.035 L0.94,0.965 C0.96,0.985 0.97,1 1,1');
 const app = document.getElementById('app');
 let live = null, token = 0;
 
 const FIT = `<div class="fit"><label for="fit"><span>Carbon the producer declares</span><output for="fit">0.18 %</output></label><div class="slot"><input id="fit" type="range" min="10" max="34" value="18"></div><div aria-live="polite"><span>Buyer needs max 0.22 %</span><strong>Ready to issue</strong></div></div>`;
-const page = (id, d) => `${headerWith([['How it works', 'how'], ['Suppliers', 'suppliers'], ['Buyers', 'buyers'], ['Industries', 'industries']])}
+const page = (id, d, mod) => `${headerWith([['How it works', 'how'], ['Suppliers', 'suppliers'], ['Buyers', 'buyers'], ['Industries', 'industries']])}
 <main id="top"><section class="stage" data-stage><div class="pin">
 ${id === 'tensile' ? '<svg class="curve" aria-hidden="true"><line class="limit" pathLength="1"/><path class="line"/></svg><div class="limit-l">Buyer’s minimum, 355 MPa</div><div class="read"><b>0</b> MPa</div><div class="yield">Yield 391 MPa</div>' : ''}
 <canvas aria-hidden="true"></canvas>
-<div class="hero"><h1>${d.title}</h1><p>${d.lead}</p>${id === 'gauge' ? FIT : ''}${id === 'inspect' ? '<div class="cta"><button class="btn" type="button" data-sweep>Check them all</button><span class="found" aria-live="polite">0 checked</span></div>' : heroCta}</div>
+<div class="hero"><h1>${d.title}</h1><p>${d.lead}</p>${id === 'gauge' ? FIT : ''}${mod.controls ?? ''}${id === 'inspect' ? '<div class="cta"><button class="btn" type="button" data-sweep>Check them all</button><span class="found" aria-live="polite">0 checked</span></div>' : heroCta}</div>
 ${d.chapters.map(([n, h, p], i) => `<article class="ch" data-ch="${i}"><h2>${h}</h2><p>${p}</p></article>`).join('')}
 ${id === 'inspect' ? '<div class="count" aria-hidden="true"><b>0</b> of 510 checked</div>' : ''}
 <ol class="rail" aria-hidden="true">${d.chapters.map(([n]) => `<li><span>${n}</span><i><u></u></i></li>`).join('')}</ol>
-</div></section>${sections(d)}</main>`;
+${mod.overlay ?? ''}</div></section>${sections(d)}</main>`;
 
 async function show(id) {
   const mine = ++token, d = DESIGNS[id];
-  live?.(); live = null; document.body.className = id; scrollTo(0, 0);
-  if (!d.own) app.innerHTML = page(id, d);
+  live?.(); live = null; app.innerHTML = ''; document.body.className = id; scrollTo(0, 0);
   document.querySelectorAll('.switch a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + id));
   if (d.own) { const [own] = await Promise.all([import(`./${id}.js`), fontsReady()]); if (mine === token) live = own.mount(app); return; }
-  const $ = (q) => app.querySelector(q), $$ = (q) => [...app.querySelectorAll(q)], stage = $('[data-stage]'), canvas = $('canvas');
   const [mod] = await Promise.all([import(`./${id}.js`), fontsReady()]);
   if (mine !== token) return;
+  app.innerHTML = page(id, d, mod);
+  const $ = (q) => app.querySelector(q), $$ = (q) => [...app.querySelectorAll(q)], stage = $('[data-stage]'), canvas = $('canvas');
   const Scene = Object.values(mod).find((v) => typeof v === 'function' && /Scene$/.test(v.name));
   let scene = null, off = () => {};
   try { scene = new Scene(canvas); } catch (e) { console.warn('WebGL is not available', e); document.body.classList.add('flat'); }
   if (scene && id === 'tensile') wireCurve(scene, mod, $);
   if (id === 'gauge') off = wireFit(scene, $);
+  if (mod.wire) off = mod.wire(scene, $, gsap, (t, secs) => go(t, secs));
   if (scene && id === 'inspect') off = wireGame(scene, $, () => go(d.at[3] + 0.75, 7));
 
   const span = () => stage.offsetHeight - innerHeight;
   let ride = null; const stop = () => ride?.kill();
-  const to = (y, secs) => { stop(); if (reduced) return scrollTo(0, y); const p = { y: scrollY }; ride = gsap.to(p, { y, duration: secs, ease: 'power1.inOut', onUpdate: () => scrollTo(0, p.y) }); };
+  const to = (y, secs) => { stop(); if (reduced) return scrollTo(0, y); const p = { y: scrollY }; ride = gsap.to(p, { y, duration: secs, ease: secs > 20 ? 'walk' : 'power1.inOut', onUpdate: () => scrollTo(0, p.y) }); };
   const go = (t, secs = 1.6) => to(stage.offsetTop + (t / d.end) * span(), secs);
   ['wheel', 'touchstart', 'keydown'].forEach((e) => addEventListener(e, stop, { passive: true }));
   const click = (e) => {
@@ -54,7 +56,7 @@ async function show(id) {
     if (scene) mod.story(gsap, tl, scene);
     tl.to('.hero', { autoAlpha: 0, y: reduced ? 0 : -50, duration: 0.5 }, 0.15);
     $$('.ch').forEach((c, i) => {
-      const last = i === d.chapters.length - 1, out = (d.at[i + 1] ?? 0) - 0.42;
+      const last = i === d.chapters.length - 1, out = (d.at[i + 1] ?? 0) - (id === 'mill' ? 0.6 : 0.42);
       tl.fromTo(c, { autoAlpha: 0, y: reduced ? 0 : 36 }, { autoAlpha: 1, y: 0, duration: 0.36 }, d.at[i] - 0.3);
       if (!last) tl.to(c, { autoAlpha: 0, y: reduced ? 0 : -36, duration: 0.3 }, out);
       tl.fromTo($$('.rail u')[i], { scaleX: 0 }, { scaleX: 1, duration: (last ? d.end - 0.5 : d.at[i + 1] - 0.35) - d.at[i] + 0.3, ease: 'none' }, d.at[i] - 0.3);
@@ -66,7 +68,7 @@ async function show(id) {
     if (!reduced) {
       const split = SplitText.create('.hero h1', { type: 'lines', mask: 'lines', linesClass: 'ln' });
       gsap.from(split.lines, { yPercent: 110, duration: 1.15, ease: 'snap', stagger: 0.09, delay: 0.15, onComplete: () => split.revert() });
-      gsap.from('.hero p, .hero .cta', { opacity: 0, y: 22, duration: 1, ease: 'snap', stagger: 0.1, delay: 0.45 });
+      gsap.from('.hero p, .hero .cta', { opacity: 0, y: 22, duration: 1, ease: 'snap', stagger: 0.1, delay: 0.45, clearProps: 'opacity,transform' });
       gsap.from('.top', { y: -30, opacity: 0, duration: 0.9, ease: 'snap', delay: 0.3 });
       const rise = $$('[data-rise]'); gsap.set(rise, { opacity: 0, y: 36 });
       ScrollTrigger.batch(rise, { start: 'top 92%', once: true, onEnter: (t) => gsap.to(t, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 }) });

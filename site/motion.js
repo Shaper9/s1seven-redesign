@@ -1,4 +1,4 @@
-// Scroll motion shared by the two GSAP-led pages. Each call belongs inside the page's gsap.context.
+// Scroll motion for the GSAP-led page. Each call belongs inside the page's gsap.context.
 import { gsap, ScrollTrigger, SplitText } from './vendor.js';
 
 export function words(q, start, end) {
